@@ -70,6 +70,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 #play{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));z-index:5;max-width:720px;margin:0 auto}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .top .x{border:0;padding:6px 10px;font-size:20px;min-width:44px}
+.top .hm{border:0;background:color-mix(in srgb,currentColor 12%,transparent);color:inherit;border-radius:999px;padding:8px 14px 8px 10px;font:inherit;font-size:15px;font-weight:600;min-height:44px;white-space:nowrap}
 .vrow{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:6px 0 4px;scrollbar-width:none}
 .vrow button{flex:none;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:none;color:inherit;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;min-height:44px}
 .vrow button.on{background:#f2b705;border-color:#f2b705;color:#141210;font-weight:600}
@@ -179,7 +180,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 </section>
 
 <section id="play" hidden>
-  <div class="top"><div class="segs" id="segs"></div><button class="vp" id="vPick" aria-label="Voice for this story"></button><button class="x" id="xPlay" aria-label="Close and go back to topics">✕</button></div>
+  <div class="top"><button class="hm" id="xPlay" aria-label="Back to the home screen">‹ Home</button><div class="segs" id="segs"></div><button class="vp" id="vPick" aria-label="Voice for this story"></button></div>
   <div class="who"><span class="av" id="whoIc"></span><b id="whoT"></b><span class="mute" id="whoN"></span></div>
   <div class="stage" id="stageWrap"><div id="stage" style="display:contents"></div><button class="tap l" id="tapL" aria-label="Previous scene"></button><button class="tap r" id="tapR" aria-label="Next scene"></button></div>
   <div class="cap" id="cap" aria-live="polite"></div>
@@ -187,7 +188,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 </section>
 
 <section id="quiz" hidden>
-  <div class="top"><div class="segs" id="qsegs"></div><button class="x" id="xQuiz" aria-label="Close and go back to topics">✕</button></div>
+  <div class="top"><button class="hm" id="xQuiz" aria-label="Back to the home screen">‹ Home</button><div class="segs" id="qsegs"></div></div>
   <div class="qhead">
     <div class="tm"><svg viewBox="0 0 64 64"><circle class="bgc" cx="32" cy="32" r="28"/><circle class="fg" id="ringFg" cx="32" cy="32" r="28" stroke-dasharray="175.9" stroke-dashoffset="0"/></svg><b id="secs">30</b></div>
     <div><div class="tag" id="qn"></div><b id="qTitle"></b></div>
@@ -200,7 +201,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 
 <section id="done" hidden>
   <div class="celebrate" id="cel"></div>
-  <div class="row" style="margin:14px 0 4px"><button id="nextStory" class="pri grow"></button><button id="home2">Topics</button></div>
+  <div class="row" style="margin:14px 0 4px"><button id="nextStory" class="pri grow"></button><button id="home2">‹ Home</button></div>
   <h2>Explain it back</h2>
   <p id="dTeach" class="mute"></p>
   <textarea id="teach" rows="4" placeholder="Type it like you're telling a friend"></textarea>
@@ -351,7 +352,7 @@ function reveal(j,s){
 
 /* ---------- story queue (like stories: one after another) ---------- */
 let day=null,queue=[],qpos=0,cur=null,mode='learn',scenes=[],si=0,playing=false,tok=0;
-function show(id){['home','play','quiz','done'].forEach(x=>$('#'+x).hidden=x!==id);scrollTo(0,0)}
+function show(id){['home','play','quiz','done'].forEach(x=>$('#'+x).hidden=x!==id);scrollTo(0,0);if(id!=='home'&&location.hash!=='#story')location.hash='story'}
 function setTheme(){const c=catOf(cur.cat);document.documentElement.style.setProperty('--tc',c.c);$('#whoIc').innerHTML=svg(c.ic);$('#whoT').textContent=cur.title;$('#whoN').textContent=queue.length>1?'· '+(qpos+1)+' of '+queue.length:''}
 function startQueue(ids,m){queue=ids;qpos=0;mode=m||'learn';openCur()}
 function openCur(){
@@ -376,7 +377,9 @@ const goNext=()=>{tok++;stopVoice();if(si<scenes.length-1){si++;draw()}else{setP
 const goPrev=()=>{tok++;stopVoice();if(si>0){si--;draw()}else draw()};
 $('#pp').onclick=()=>{if(playing){setPlaying(false);tok++;stopVoice()}else{setPlaying(true);stopVoice();$('#stage').innerHTML=sceneHTML(scenes[si]);narrate()}};
 $('#next').onclick=$('#tapR').onclick=goNext;$('#prev').onclick=$('#tapL').onclick=goPrev;
-const close=()=>{tok++;clearInterval(timer);stopVoice();setPlaying(false);renderHome();show('home')};
+const homeNow=()=>{tok++;clearInterval(timer);stopVoice();setPlaying(false);renderHome();show('home')};
+/* In-app Home: if we added a #story history entry, step back so the phone's back gesture and this button agree. */
+const close=()=>{if(location.hash==='#story')history.back();else homeNow()};
 $('#xPlay').onclick=close;$('#xQuiz').onclick=close;
 addEventListener('keydown',e=>{if($('#play').hidden)return;if(e.key==='ArrowRight')goNext();if(e.key==='ArrowLeft')goPrev();if(e.key==='Escape')close()});
 
@@ -440,8 +443,8 @@ function finish(){
   {const c=more?catOf(LESSONS.find(l=>l.id===queue[qpos+1]).cat).c:'';$('#nextStory').style.background=c;$('#nextStory').style.borderColor=c}
   show('done');
 }
-$('#nextStory').onclick=()=>{stopVoice();if(qpos<queue.length-1){qpos++;openCur()}else{renderHome();show('home')}};
-$('#home2').onclick=()=>{stopVoice();renderHome();show('home')};
+$('#nextStory').onclick=()=>{stopVoice();if(qpos<queue.length-1){qpos++;openCur()}else close()};
+$('#home2').onclick=close;
 
 let SAMPLE=null;window.claude?.use?.('sample').then(s=>{SAMPLE=s}).catch(()=>{});
 $('#saveT').onclick=async()=>{
@@ -517,7 +520,7 @@ function renderHome(){
   $('#list').querySelectorAll('[data-l]').forEach(el=>{const go=()=>{stopVoice();const p=P[el.dataset.l];startQueue([el.dataset.l],p&&p.due<=t?'review':'learn')};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
 }
 renderHome();
-const fromHash=()=>{const h=location.hash.slice(1);if(h==='play-all')$('#tiles [data-q="all"]')?.click();else if(h.startsWith('topic-'))$('#tiles [data-q="'+h.slice(6).replace(/[^a-z]/g,'')+'"]')?.click()};fromHash();addEventListener('hashchange',fromHash);
+const fromHash=()=>{const h=location.hash.slice(1);if(h==='play-all')$('#tiles [data-q="all"]')?.click();else if(h.startsWith('topic-'))$('#tiles [data-q="'+h.slice(6).replace(/[^a-z]/g,'')+'"]')?.click()};fromHash();addEventListener('hashchange',()=>{if(location.hash==='#story')return;if($('#home').hidden)homeNow();else fromHash()});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('textarea').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
