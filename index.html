@@ -116,6 +116,16 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 .tl b{display:block;font-size:15px}.tl span{font-size:16px;line-height:1.25}
 .keys{display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.3}
 .keys .it{background:var(--bg);border-radius:12px;padding:8px 12px}
+.sh{font-size:13px;font-weight:700;color:var(--tc);margin:0 0 10px;letter-spacing:.02em}
+.w5{display:flex;flex-direction:column;gap:9px}
+.w5 .it{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.3;font-weight:500}
+.w5 .it b{background:var(--tc);color:#fff;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.2;text-align:center}
+.sys{display:flex;flex-direction:column;gap:8px}
+.sys .core{align-self:flex-start;background:var(--tc);color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;font-size:16px;margin-bottom:4px}
+.sys .rp{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.25}
+.sys .rp::before{content:"↳";position:absolute;left:-14px;top:50%;transform:translateY(-50%);color:var(--tc);font-weight:700}
+.sys{padding-left:14px}.sys .rp .ic{width:40px;height:40px}
+.sys .rp b{display:block;font-size:14px}.sys .rp em{font-style:normal;font-weight:700;color:var(--tc);text-align:right;font-size:13px;max-width:7.5em}
 .cap{min-height:4.4em;font-size:18px;line-height:1.4;margin:12px 2px 8px}
 .cap b{color:var(--tc)}
 .ctr{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}.ctr button{width:100%}
@@ -343,6 +353,8 @@ function sceneHTML(s){
   case'meter':return`<div class="meter"><div class="it lab">${s.label}</div><div class="it"><div class="val">${s.val}%</div><div class="track"><i data-w="${s.val/s.max*100}"></i><u style="left:${s.lim/s.max*100}%"><span>${s.limLabel}</span></u></div></div></div>`;
   case'line':return`<div class="tl">${s.p.map(([d,l])=>`<div class="it"><b>${d}</b><span>${l}</span></div>`).join('')}</div>`;
   case'keys':return`<div class="keys">${s.k.map(k=>`<div class="it">${k}</div>`).join('')}</div>`;
+  case'w5':return`<div class="sh">${s.title}</div><div class="w5">${s.r.map(([l,t])=>`<div class="it"><b>${l}</b><span>${t}</span></div>`).join('')}</div>`;
+  case'sys':return`<div class="sh">How it spreads</div><div class="sys"><div class="it core">${s.core}</div>${s.r.map(([k,a,e,d])=>`<div class="it rp">${ic(k)}<span><b>${a}</b>${e}</span><em>${d}</em></div>`).join('')}</div>`;
   }return'';
 }
 function reveal(j,s){
