@@ -70,6 +70,10 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 #play{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));z-index:5;max-width:720px;margin:0 auto}
 .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .top .x{border:0;padding:6px 10px;font-size:20px;min-width:44px}
+.vrow{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:6px 0 4px;scrollbar-width:none}
+.vrow button{flex:none;border:1px solid color-mix(in srgb,currentColor 25%,transparent);background:none;color:inherit;border-radius:999px;padding:9px 14px;font:inherit;font-size:15px;min-height:44px}
+.vrow button.on{background:#f2b705;border-color:#f2b705;color:#141210;font-weight:600}
+.top .vp{border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:none;color:inherit;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:36px;white-space:nowrap}
 .segs{display:flex;gap:4px;flex:1}.segs i{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.segs i.d{background:var(--tc)}.segs i.c{background:linear-gradient(90deg,var(--tc) 50%,var(--line) 50%)}
 .who{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:8px}
 .who .av{width:30px;height:30px;border-radius:50%;background:var(--tc);display:grid;place-items:center}.who .av svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -156,6 +160,8 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
     <p class="legend">Silver star: story done. Gold star: quiz 4 of 5 or better and your explanation rated 7/10 or more.</p>
   </div>
   <div class="days" id="days"></div>
+  <p class="mute" style="margin:10px 0 0;font-size:14px">Narrator for all stories (tap to hear)</p>
+  <div class="vrow" id="vrow"></div>
   <h2>Pick a topic</h2>
   <div id="inst" hidden style="margin:12px 0;padding:14px 16px;border-radius:18px;background:#f2b705;color:#141210">
    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:12em;font-size:17px">Install the app on this device</b><button id="instBtn" style="background:#141210;color:#fff;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:600;min-height:44px">Install</button><button id="instX" aria-label="Hide" style="background:none;border:0;font-size:20px;color:#141210;min-width:44px;min-height:44px">✕</button></div>
@@ -165,7 +171,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
   <div class="list" id="list"></div>
   <h2>Voice</h2>
   <div class="card">
-    <p style="margin:0"><b>Narrator:</b> Indian English, female</p>
+    <p style="margin:0"><b>Narrator:</b> <span id="vName"></span>. Change it at the top, or per story with the voice button in the player.</p>
     <label for="rate">Speed <span id="rateV" class="mute"></span></label>
     <input id="rate" type="range" min="0.7" max="1.2" step="0.05" value="1">
     <button id="test">Hear a sample</button>
@@ -173,7 +179,7 @@ label{font-weight:600;font-size:14px;display:block;margin:10px 0 4px}
 </section>
 
 <section id="play" hidden>
-  <div class="top"><div class="segs" id="segs"></div><button class="x" id="xPlay" aria-label="Close and go back to topics">✕</button></div>
+  <div class="top"><div class="segs" id="segs"></div><button class="vp" id="vPick" aria-label="Voice for this story"></button><button class="x" id="xPlay" aria-label="Close and go back to topics">✕</button></div>
   <div class="who"><span class="av" id="whoIc"></span><b id="whoT"></b><span class="mute" id="whoN"></span></div>
   <div class="stage" id="stageWrap"><div id="stage" style="display:contents"></div><button class="tap l" id="tapL" aria-label="Previous scene"></button><button class="tap r" id="tapR" aria-label="Next scene"></button></div>
   <div class="cap" id="cap" aria-live="polite"></div>
@@ -282,10 +288,23 @@ const doneOn=(id,day)=>(P[id]?.hist||[]).some(e=>e.d===day);
 
 /* ---------- voice: recorded Indian English voice, device speech as backup ---------- */
 const MOOD={warm:{r:.9,g:450},soft:{r:.82,g:650},wonder:{r:.86,g:550},serious:{r:.8,g:650},bright:{r:.96,g:380}};
-const VOICE='hf_alpha';let rateMul=ls.get('sl.rate',1);
+const VOICES=[{k:'hf_alpha',n:'Indian · soft female'},{k:'hf_beta',n:'Indian · warm female'},{k:'hm_omega',n:'Indian · male'},{k:'af_heart',n:'American · female'}];
+let vDef=ls.get('sl.voice','hf_alpha'),vStory=ls.get('sl.vstory',{});if(!VOICES.some(v=>v.k===vDef))vDef='hf_alpha';
+const vOf=k=>VOICES.find(v=>v.k===k)||VOICES[0];
+const voiceNow=()=>vOf((cur&&vStory[cur.id])||vDef).k;
+let rateMul=ls.get('sl.rate',1);
 const SS=window.speechSynthesis,AU=new Audio();AU.preload='auto';let auFin=null,vt=0;
 const hash=s=>{let x=0x811c9dc5;for(let i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(16).padStart(8,'0')};
 function devVoice(){const vs=SS?SS.getVoices():[];return vs.find(v=>/en[-_]IN/i.test(v.lang))||null}
+/* Voice clips come packed: one mp3 per voice and day (audio/<voice>/<day>.mp3) with an index (audio/<day>.json); each slice is a full mp3. */
+const IDX={},PACK={},URLS={};
+const idxOf=g=>IDX[g]||(IDX[g]=fetch('audio/'+g+'.json').then(r=>r.ok?r.json():{}).catch(()=>{delete IDX[g];return {}}));
+const packOf=(v,g)=>{const k=v+'|'+g;return PACK[k]||(PACK[k]=Promise.all([idxOf(g),fetch('audio/'+v+'/'+g+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})]).then(([ix,b])=>{const m=ix[v]||{};for(const c in m){const [o,l]=m[c];URLS[v+'|'+c]=URL.createObjectURL(new Blob([new Uint8Array(b,o,l)],{type:'audio/mpeg'}))}return true}).catch(()=>{delete PACK[k];return false}))};
+const groupsNow=()=>[...new Set([cur?.day,'ui',...(cur?[]:[packDay()])].filter(Boolean))];
+const clipNow=c=>URLS[voiceNow()+'|'+c]||null;
+async function clipURL(c){const v=voiceNow();for(const vv of [v,'hf_alpha']){for(const g of groupsNow()){await packOf(vv,g);if(URLS[vv+'|'+c])return URLS[vv+'|'+c]}}return null}
+function preload(){const v=voiceNow();groupsNow().forEach(g=>packOf(v,g))}
+{const unlock=()=>{removeEventListener('pointerdown',unlock,true);try{const s=new Uint8Array(44+800);const d=new DataView(s.buffer);[[0,'RIFF'],[8,'WAVEfmt '],[36,'data']].forEach(([o,w])=>[...w].forEach((ch,i)=>s[o+i]=ch.charCodeAt(0)));d.setUint32(4,36+800,true);d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);d.setUint32(40,800,true);s.fill(128,44);if(!AU.src){AU.src=URL.createObjectURL(new Blob([s],{type:'audio/wav'}));AU.play().catch(()=>{})}}catch(e){}};addEventListener('pointerdown',unlock,true)}
 function stopVoice(){vt++;try{AU.pause()}catch(e){}auFin&&auFin(true);try{SS&&SS.cancel()}catch(e){}}
 async function sayAll(list){const my=vt;for(const [t,m] of list){if(my!==vt)return;await speak(t,m)}}
 function speak(text,mood){
@@ -293,8 +312,8 @@ function speak(text,mood){
   return new Promise(res=>{
     let done=false;const fin=stopped=>{if(done)return;done=true;auFin=null;AU.onended=AU.onerror=null;if(stopped===false)devSpeak(t,m,words).then(res);else setTimeout(res,stopped?0:m.g*.7)};
     auFin=fin;AU.onended=()=>fin();AU.onerror=()=>fin(false);
-    AU.src='audio/'+VOICE+'/'+hash(t+'|'+(mood||'warm'))+'.mp3';AU.playbackRate=rateMul;
-    const pr=AU.play();if(pr)pr.catch(()=>fin(false));
+    const key=hash(t+'|'+(mood||'warm')),go=u=>{if(done)return;if(!u)return fin(false);AU.src=u;AU.playbackRate=rateMul;const pr=AU.play();if(pr)pr.catch(()=>fin(false))};
+    const now=clipNow(key);if(now)go(now);else clipURL(key).then(go);
   });
 }
 function devSpeak(t,m,words){
@@ -306,6 +325,11 @@ function devSpeak(t,m,words){
 $('#rate').value=rateMul;$('#rateV').textContent=rateMul+'×';
 $('#rate').oninput=e=>{rateMul=+e.target.value;ls.set('sl.rate',rateMul);$('#rateV').textContent=rateMul+'×'};
 $('#test').onclick=()=>{stopVoice();speak(...UI_SAY.test)};
+function drawVoices(){$('#vrow').innerHTML=VOICES.map(v=>`<button data-v="${v.k}" class="${v.k===vDef?'on':''}" aria-pressed="${v.k===vDef}">${v.n}</button>`).join('');$('#vName').textContent=vOf(vDef).n;
+  $('#vrow').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vDef=b.dataset.v;ls.set('sl.voice',vDef);drawVoices();stopVoice();const c0=cur;cur=null;preload();speak(...UI_SAY.test);cur=c0})}
+function drawVPick(){if(!cur)return;const v=vOf(voiceNow());$('#vPick').textContent='🎙 '+v.n.split(' · ').reverse().join(', ').replace(', Indian',' (Indian)').replace(', American',' (US)')}
+$('#vPick').onclick=()=>{const i=VOICES.findIndex(v=>v.k===voiceNow()),nx=VOICES[(i+1)%VOICES.length].k;if(nx===vDef)delete vStory[cur.id];else vStory[cur.id]=nx;ls.set('sl.vstory',vStory);drawVPick();preload();tok++;stopVoice();draw()};
+drawVoices();setTimeout(preload,300);
 
 /* ---------- scenes ---------- */
 function sceneHTML(s){
@@ -331,7 +355,7 @@ function show(id){['home','play','quiz','done'].forEach(x=>$('#'+x).hidden=x!==i
 function setTheme(){const c=catOf(cur.cat);document.documentElement.style.setProperty('--tc',c.c);$('#whoIc').innerHTML=svg(c.ic);$('#whoT').textContent=cur.title;$('#whoN').textContent=queue.length>1?'· '+(qpos+1)+' of '+queue.length:''}
 function startQueue(ids,m){queue=ids;qpos=0;mode=m||'learn';openCur()}
 function openCur(){
-  cur=LESSONS.find(l=>l.id===queue[qpos]);const m=mode==='mixed'?(P[cur.id]?.due<=today()?'review':'learn'):mode;cur._m=m;
+  cur=LESSONS.find(l=>l.id===queue[qpos]);drawVPick();preload();const m=mode==='mixed'?(P[cur.id]?.due<=today()?'review':'learn'):mode;cur._m=m;
   scenes=m==='review'?[{t:'keys',k:cur.keys,say:[["Let's bring it back. *"+cur.title+"*.","warm"],...cur.keys.map(k=>[k,'warm']),["Ready? Let's test it.","bright"]]}]:cur.scenes;
   si=0;setTheme();show('play');setPlaying(true);draw();
 }
