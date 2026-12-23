@@ -1,5 +1,5 @@
 // Offline support: pages and day packs network-first, audio cache-first.
-const C = "ltn-v5";
+const C = "ltn-v6";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
