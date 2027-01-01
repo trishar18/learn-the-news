@@ -64,7 +64,7 @@ quiz:[
 ]},
 
 /* Sources: Ministry of Steel year-end review via ANI in The Tribune (31 Dec); Ministry of Steel / Joint Plant Committee monthly data, April-November 2026 (provisional) via Shanghai Metals Market; China's share (April-August) and no-new-curbs report from Reuters via Business Standard (Oct 2026); duty schedule from Business Standard. The cost for a house is our own sum for 4 tonnes of bars. Imran is imagined */
-{id:"steel-imports-dec-2026",day:"2027-01-01",cat:"industry",title:"The bridge, the bars, and the foreign ship",tag:"Industry · Steel · India",mins:4,
+{id:"steel-imports-dec-2026",day:"2027-01-01",cat:"industry",title:"The builder, the bars, and the foreign ship",tag:"Industry · Steel · India",mins:4,
 hook:"A country that builds fast must ask: who makes my steel?",
 teach:"Explain to a friend why India, a giant steel maker, is buying more steel from other countries.",
 scenes:[
@@ -163,7 +163,7 @@ scenes:[
 ["The *rupee* gets help, when foreign money comes in. The whole deal is worth up to 7.5 billion dollars. But part of that is paid in shares, not cash.","warm"],
 ["*Shareholders* may sell at 22 rupees 10 paise. Or stay.","warm"],
 ["And *other banks* get a tougher rival.","serious"]]},
-{t:"w5",title:"Who's acting",r:[["Shareholders","Vote on 23 January"],["RBI, government","Must say yes. So must SEBI and Japan"],["The law","All foreign owners together: 74% at most"],["You","A new owner does not lock your savings"],["Example","Mrs Dsouza waits for the bank's own letter"]],say:[
+{t:"w5",title:"Who's acting",r:[["Owners","Shareholders vote on 23 January"],["RBI, government","Must say yes. So must SEBI and Japan"],["The law","All foreign owners together: 74% at most"],["You","A new owner does not lock your savings"],["Example","Mrs Dsouza waits for the bank's own letter"]],say:[
 ["So who is doing what?","warm"],
 ["*Shareholders* vote on the 23rd of January.","warm"],
 ["The *RBI*, the government, the market regulator, and Japan must also say yes. So it is a plan. Not done yet.","serious"],
