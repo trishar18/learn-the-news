@@ -369,5 +369,66 @@ quiz:[
 {q:"How will students be chosen for 2027-28?",o:["By one entrance test","By height","By a lucky draw","By who comes first"],a:0,why:"Only the score in the university's test will decide."},
 {q:"What did the Delhi High Court say in November?",o:["Seats are for the university and regulator to decide","Add 4,000 seats today","Close the course","Cancel all degrees"],a:0,why:"The court did not add seats. It asked the UGC to look at the students' case."},
 {q:"How do too few seats ripple to families?",o:["They may pay for one more year of waiting","Their rent falls","They get free books","Nothing changes"],a:0,why:"A student without a seat may lose a year, and city rent does not stop."}
+]},
+
+/* Added later the same day: Trishar asked for an AI and tech sector. Sources: Challenger, Gray & Christmas job cuts report, November 2026 (announced cuts and the reasons companies give); California SB 951 and SB 947 from law firm Paul Hastings and Gizmodo; OECD survey via Peoplos; India: Labour Ministry reply in the Rajya Sabha via ANI/Public TV (25 Dec), IT Ministry reply in the Lok Sabha on 30 Dec and NITI Aayog roadmap via MakerStations; Nasscom estimates for FY26. Priya and Maria are imagined */
+{id:"ai-layoff-law-jan-2027",day:"2027-01-01",cat:"tech",title:"The goodbye letter that must say why",tag:"AI · Jobs · United States and India",mins:4,
+hook:"You cannot fix what you do not count.",
+teach:"Explain to a friend what California's new AI rule asks companies to do, and why counting matters even if it saves no job.",
+scenes:[
+{t:"quote",text:"The letter said: we are sorry. It did not say why.",say:[
+["Maria answered phone calls for a company in California. One day, a letter came. We are sorry, it said.","soft"],
+["She asked, was it the business? Or was it the machine? Nobody would tell her.","serious"],
+["From today, for many companies there, the letter must say.","wonder"]]},
+{t:"flow",n:[["person","A big company plans to let many people go"],["chip","Was AI a big reason?"],["doc","Then the notice must say so"],["scale","The state counts, every three months"]],say:[
+["Here is the new rule in California.","warm"],
+["It is for companies with 75 workers or more, when they let many people go at once.","warm"],
+["They must ask, was AI a *big reason*?","wonder"],
+["If yes, the notice must say so. How many people, which jobs, and what kind of AI.","serious"],
+["Then the state adds it all up, and tells everyone. Every three months.","bright"]]},
+{t:"bars",b:[["54,694","Jan-Nov 2025",38],["1,42,393","Jan-Nov 2026",100]],max:145,note:"Job cuts in the US where the company itself named AI as a reason. Counted by the firm Challenger, Gray & Christmas.",say:[
+["Why now? Look at America.","wonder"],
+["Last year, in eleven months, companies blamed AI for about 55,000 job cuts.","warm"],
+["This year, about *1 lakh 42 thousand*. More than double.","serious"]]},
+{t:"meter",label:"US job cuts in 2026 where AI was named as a reason",val:21,max:100,lim:100,limLabel:"all",say:[
+["But let's be fair.","warm"],
+["That is about 21 of every 100 job cuts. So *most* cuts had other reasons.","warm"],
+["And some companies may blame AI, because it sounds modern. In a survey of 14 countries, only about 1 in 100 employers using AI said it played a major part in cutting staff.","serious"]]},
+{t:"bars",b:[["58.15","March 2025",97],["59.5","March 2026",100]],max:145,note:"People working in India's tech industry, in lakh. Estimates by Nasscom, the industry's own group.",say:[
+["Now come home, to India.","warm"],
+["Our tech industry had about 58 lakh people.","warm"],
+["A year later, about 59 and a half lakh. It is *still adding* people. But slowly.","bright"]]},
+{t:"w5",title:"The system",r:[["What","Big AI layoffs must be named in California"],["Why now","Cuts blamed on AI more than doubled in 2026"],["How","AI does a task → fewer hired → a job changes"],["Hit most","Beginners: first-level support and testing"],["Why there","Their tasks repeat, so a machine learns fast"]],say:[
+["Let's see the whole system in one picture.","wonder"],
+["*What*? In California, a big layoff caused by AI must now be named.","serious"],
+["*Why now*? Job cuts blamed on AI more than doubled in 2026.","serious"],
+["*How*? First AI does one task. Then fewer new people are hired. Then the whole job changes.","warm"],
+["*Hit most*? Beginners. First level customer support, and junior software testing.","serious"],
+["*Why there*? Because their tasks repeat. And a machine learns repeating things fast.","soft"]]},
+{t:"sys",core:"AI-blamed cuts: 55k → 142k",r:[["person","Beginners","Fewer first jobs","28% in Nov"],["cap","Colleges","Must teach AI","13 lakh done"],["globe","India's IT","Jobs will shift","15-20 lakh"],["rocket","New work","Also grows","up to 40 lakh"]],say:[
+["Now watch it ripple outward.","wonder"],
+["*Beginners* may find fewer first jobs. In November, AI was named in 28 percent of all American job cuts.","serious"],
+["*Colleges* must teach new skills. In India's government course programme, 13 lakh people have already finished one.","bright"],
+["*India's tech industry* could lose 15 to 20 lakh jobs by 2031. That is a warning, not a certainty.","serious"],
+["But *new work* also grows. The same government reply says up to 40 lakh new roles could be created.","bright"]]},
+{t:"w5",title:"Who's acting",r:[["California","From July, only AI cannot fire you"],["India","Says it keeps no data on AI job losses"],["FutureSkills","34 lakh people signed up to learn"],["You","List your tasks. Learn AI for one of them"],["Example","Priya lets AI sort calls, and solves the hard ones"]],say:[
+["So who is doing what?","warm"],
+["*California* has one more rule, from July. A company cannot fire someone only because a machine said so. A human must check.","bright"],
+["*India's* labour ministry said last week, it keeps no data on jobs lost to AI.","serious"],
+["India's *FutureSkills* programme teaches new skills. 34 lakh people have signed up.","warm"],
+["And *you*? Write down your daily tasks. Pick one, and learn to do it with AI.","bright"],
+["For example, Priya works at a help desk in Pune. AI sorts the easy calls. She solves the hard ones, where people need a human voice.","soft"]]},
+{t:"quote",text:"You cannot fix what you do not count.",say:[
+["So remember Maria, and her letter.","soft"],
+["You cannot fix... what you do not *count*.","warm"],
+["Let's test what stayed with you.","bright"]]}
+],
+keys:["From 1 January 2027, companies in California with 75 or more workers must say if AI was a big reason for a mass layoff.","In the US, job cuts blamed on AI rose from 54,694 to 1,42,393 in the first eleven months of 2026.","That is about 21% of job cuts, so most cuts still had other reasons.","India's tech industry is still adding people, but beginners' jobs are changing the fastest."],
+quiz:[
+{q:"What must companies in California now do?",o:["Say if AI was a big reason for a mass layoff","Stop using AI","Hire only robots","Pay double to everyone"],a:0,why:"The notice must tell how many people, which jobs, and what kind of AI."},
+{q:"What share of US job cuts in 2026 were blamed on AI?",o:["About 21%","About 90%","All of them","None"],a:0,why:"It is rising fast, but most cuts still had other reasons."},
+{q:"Which jobs does AI change first?",o:["Jobs with repeating tasks","Jobs on the moon","Every job on the same day","Only the boss's job"],a:0,why:"First-level support and junior testing repeat the same steps often."},
+{q:"Is India's tech industry still adding people?",o:["Yes, but slowly","No, it has closed","It doubled in a year","Nobody works in it"],a:0,why:"It grew from about 58.15 lakh to 59.5 lakh people in a year."},
+{q:"How can AI ripple to a college student?",o:["Fewer easy first jobs, so new skills matter more","Exams will vanish","Colleges will close tomorrow","It changes nothing"],a:0,why:"Companies give the simple tasks to AI, and look for people who can do more."}
 ]}
 );
